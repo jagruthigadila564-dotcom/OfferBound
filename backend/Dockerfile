@@ -6,7 +6,9 @@ RUN mvn -B -f backend/pom.xml -DskipTests package
 
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
-RUN groupadd --system --gid 10001 offerbound && useradd --system --uid 10001 --gid offerbound --home-dir /app offerbound \
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 offerbound && useradd --system --uid 10001 --gid offerbound --home-dir /app offerbound \
     && mkdir -p /var/lib/offerbound/uploads \
     && chown -R offerbound:offerbound /app /var/lib/offerbound
 COPY --from=build --chown=offerbound:offerbound /workspace/backend/target/backend-0.0.1-SNAPSHOT.jar /app/app.jar

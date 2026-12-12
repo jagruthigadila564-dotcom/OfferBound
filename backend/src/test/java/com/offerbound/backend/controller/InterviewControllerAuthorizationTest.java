@@ -32,8 +32,8 @@ class InterviewControllerAuthorizationTest {
 
     @Test
     void foreignResumeCannotStartInterview() {
-        when(ownershipService.requireOwnedResume(91L, "attacker@example.com"))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"));
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"))
+                .when(ownershipService).requireOwnedResume(91L, "attacker@example.com");
 
         assertThrows(ResponseStatusException.class, () -> controller.startInterview(
                 new InterviewController.StartInterviewRequest(91L, "Backend developer"),
@@ -44,8 +44,8 @@ class InterviewControllerAuthorizationTest {
 
     @Test
     void foreignResumeCannotRequestFollowUp() {
-        when(ownershipService.requireOwnedResume(91L, "attacker@example.com"))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"));
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"))
+                .when(ownershipService).requireOwnedResume(91L, "attacker@example.com");
 
         assertThrows(ResponseStatusException.class, () -> controller.getFollowUp(
                 new InterviewController.FollowUpRequest(91L, "Backend developer",
@@ -57,8 +57,8 @@ class InterviewControllerAuthorizationTest {
 
     @Test
     void foreignResumeCannotRequestFeedback() {
-        when(ownershipService.requireOwnedResume(91L, "attacker@example.com"))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"));
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"))
+                .when(ownershipService).requireOwnedResume(91L, "attacker@example.com");
 
         assertThrows(ResponseStatusException.class, () -> controller.getFeedback(
                 new InterviewController.FeedbackRequest(91L, "Backend developer", List.of()),

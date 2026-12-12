@@ -1,0 +1,33 @@
+# Production readiness tracker
+
+This checklist is intentionally conservative. A successful frontend build alone does not make the application production-ready.
+
+## Implemented on this branch
+
+- [x] Removed hardcoded database password and JWT signing key from Spring configuration; deployment must provide environment variables.
+- [x] Added non-secret environment templates for frontend, backend, and AI service.
+- [x] Added repository ignore rules for local environment files, generated files, and user uploads.
+- [x] Removed committed personal resume PDFs from the current branch tree.
+- [x] Removed verbose JWT filter logging and stopped logging raw JWT parser exception messages.
+- [x] Centralized CORS configuration and removed controller-level wildcard CORS annotations.
+- [x] Set safer production defaults for Hibernate schema handling, SQL logging, multipart limits, and open-session-in-view.
+- [x] Removed the unused text-only interview page. The live voice interview remains the sole interview experience and is labelled **Personalized AI Mock Interview**.
+- [x] Added GitHub Actions checks for frontend typecheck/build, backend tests against ephemeral MySQL, and Python syntax compilation.
+
+## Blocking work before launch
+
+- [ ] **Purge sensitive history.** The old resume PDFs and hardcoded credentials remain in earlier Git commits and may still be retrievable. Rotate database/JWT credentials immediately and rewrite Git history to remove personal files and secret values. Coordinate the history rewrite with collaborators.
+- [ ] **Authorization / IDOR.** Resume, analysis, tailoring, and interview operations must verify that the authenticated user owns the requested resume. Do not trust client-supplied user IDs or resume IDs as proof of ownership. Add tests proving user A cannot read, analyze, tailor, interview with, or delete user B's resume.
+- [ ] **Safe uploads.** Validate PDF signatures/content, enforce size limits server-side, generate opaque storage names, prevent path traversal, and clean up files if database persistence fails.
+- [ ] **Private durable storage.** Move resumes out of the application working directory to private object storage or a private persistent volume. Enforce authorization on downloads and implement deletion/retention.
+- [ ] **Database migrations.** Add reviewed Flyway/Liquibase migrations and test upgrades from a clean database and the current schema before using `ddl-auto=validate` in production.
+- [ ] **Rate limiting and abuse protection.** Add per-account/IP limits for login, registration, upload, resume analysis, interview generation, and AI follow-up endpoints.
+- [ ] **AI service resilience.** Add bounded request timeouts, retry only transient failures, concurrency limits, structured error responses, and provider cost/usage controls. Confirm model identifiers and provider quotas in the deployment account.
+- [ ] **Privacy review.** Confirm the browser speech-recognition provider's audio handling, explain it in the consent notice, and ensure no audio/video recording is persisted. Publish retention and account deletion policies.
+- [ ] **Operations.** Configure HTTPS, secrets management, backups and restore drills, monitoring, error tracking, log redaction, alerting, and a rollback plan.
+- [ ] **Dependency review.** Resolve and verify all npm, Maven, and Python dependency advisories; commit lockfiles and run audits in CI.
+- [ ] **End-to-end verification.** Test registration/login, upload, analysis, tailoring/export, live voice interview, typed fallback, follow-up questions, feedback, privacy controls, and cross-user authorization in a staging environment.
+
+## Release gate
+
+Do not deploy from this branch until every blocking item is checked, CI is green, the staging test suite passes, and the secret/history cleanup is verified.

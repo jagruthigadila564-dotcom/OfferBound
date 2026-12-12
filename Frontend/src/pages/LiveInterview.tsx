@@ -257,7 +257,7 @@ export default function LiveInterview() {
     <main className="min-h-screen bg-muted/30 px-4 py-6 md:px-8">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 mb-7">
-          <div><Button variant="ghost" size="sm" onClick={() => setLocation('/results')}><ArrowLeft className="h-4 w-4 mr-2" />Back to results</Button><h1 className="text-2xl md:text-3xl font-bold mt-3">Live AI Interview</h1><p className="text-sm text-muted-foreground mt-1">A voice-based interview personalized to your resume and target role.</p></div>
+          <div><Button variant="ghost" size="sm" onClick={() => setLocation('/results')}><ArrowLeft className="h-4 w-4 mr-2" />Back to results</Button><h1 className="text-2xl md:text-3xl font-bold mt-3">Personalized AI Mock Interview</h1><p className="text-sm text-muted-foreground mt-1">A live voice-based mock interview personalized to your resume and target role.</p></div>
           <div className="rounded-full border bg-background px-4 py-2 text-sm font-medium">Question {questionIndex + 1} of {questions.length}</div>
         </header>
 

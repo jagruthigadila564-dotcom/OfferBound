@@ -57,6 +57,7 @@ jobs:
       - name: Make Maven wrapper executable
         working-directory: backend
         run: chmod +x ./mvnw
+      # The empty CI database must be created by Flyway; Hibernate only validates it.
       - name: Run Maven tests
         working-directory: backend
         env:

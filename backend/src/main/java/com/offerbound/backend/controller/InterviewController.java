@@ -39,6 +39,17 @@ public class InterviewController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/follow-up")
+    public ResponseEntity<FollowUpResponse> getFollowUp(
+            @RequestBody FollowUpRequest request
+    ) {
+        String question = interviewService.generateFollowUp(
+                request.resumeId(), request.jobDescription(), request.question(),
+                request.answer(), request.history()
+        );
+        return ResponseEntity.ok(new FollowUpResponse(question, question == null || question.isBlank()));
+    }
+
     @PostMapping("/feedback")
     public ResponseEntity<InterviewFeedbackResponse>
     getFeedback(
@@ -59,6 +70,16 @@ public class InterviewController {
             Long resumeId,
             String jobDescription
     ) {}
+
+    public record FollowUpRequest(
+            Long resumeId,
+            String jobDescription,
+            String question,
+            String answer,
+            List<InterviewQA> history
+    ) {}
+
+    public record FollowUpResponse(String question, boolean done) {}
 
     public record FeedbackRequest(
             Long resumeId,

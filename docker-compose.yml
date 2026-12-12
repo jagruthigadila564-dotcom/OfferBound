@@ -11,7 +11,7 @@ services:
       - mysql_data:/var/lib/mysql
     networks: [private]
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$${MYSQL_ROOT_PASSWORD} --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p"$MYSQL_ROOT_PASSWORD" --silent"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -64,7 +64,7 @@ services:
       ai-service:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "sh", "-c", "wget -q -O - http://127.0.0.1:8081/actuator/health/readiness >/dev/null"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health/readiness"]
       interval: 15s
       timeout: 5s
       retries: 8

@@ -95,6 +95,19 @@ npm run dev
 
 Set `VITE_API_URL` to the Spring Boot API base URL.
 
+## Single-host container deployment
+
+A Docker Compose deployment scaffold is included for a single Linux host:
+
+1. Point the domain's DNS A/AAAA records at the host and allow inbound TCP ports 80 and 443 (plus UDP 443 for HTTP/3).
+2. Install Docker Engine and the Docker Compose plugin.
+3. Copy `.env.production.example` to `.env` and replace every placeholder with unique, high-entropy production values. Generate `JWT_SECRET` from at least 32 random bytes. Keep this file out of Git and restrict its permissions (for example, `chmod 600 .env`).
+4. Review the database migration against a backup/copy of any existing database before first launch. Do not attach an existing production database without a rehearsed Flyway baseline.
+5. Build and start the stack with `docker compose up -d --build`; Caddy obtains and renews HTTPS certificates automatically once DNS and ports are correct.
+6. Check `docker compose ps` and `docker compose logs --tail=100 backend ai-service caddy`.
+
+The database, AI service, backend, and frontend are not published directly to the host; only Caddy exposes HTTP(S). MySQL data and private resume uploads use named persistent volumes. This is a single-instance starter deployment, not a substitute for managed secrets, off-host encrypted backups and restore drills, shared rate limiting, monitoring, malware scanning, or a tested disaster-recovery plan. Do not use it as a production release until the remaining items in [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) are closed.
+
 ## Validation
 
 ```bash

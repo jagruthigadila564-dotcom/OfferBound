@@ -115,12 +115,16 @@ class TailorResumeRequest(BaseModel):
 
     resume_text: str = Field(
         ...,
-        alias="resumeText"
+        alias="resumeText",
+        min_length=1,
+        max_length=100000,
     )
 
     job_description: str = Field(
         ...,
-        alias="jobDescription"
+        alias="jobDescription",
+        min_length=1,
+        max_length=20000,
     )
 
     model_config = {
@@ -149,12 +153,16 @@ class InterviewQuestionsRequest(BaseModel):
 
     resume_text: str = Field(
         ...,
-        alias="resumeText"
+        alias="resumeText",
+        min_length=1,
+        max_length=100000,
     )
 
     job_description: str = Field(
         ...,
-        alias="jobDescription"
+        alias="jobDescription",
+        min_length=1,
+        max_length=20000,
     )
 
     num_questions: int = Field(
@@ -211,12 +219,16 @@ class InterviewFeedbackRequest(BaseModel):
 
     resume_text: str = Field(
         ...,
-        alias="resumeText"
+        alias="resumeText",
+        min_length=1,
+        max_length=100000,
     )
 
     job_description: str = Field(
         ...,
-        alias="jobDescription"
+        alias="jobDescription",
+        min_length=1,
+        max_length=20000,
     )
 
     transcript: list = Field(

@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/analysis")
-@CrossOrigin("*")
 public class AIAnalysisController {
 
     private final AIAnalysisService aiAnalysisService;

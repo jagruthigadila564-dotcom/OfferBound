@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -52,5 +53,31 @@ class ResumeHttpSecurityTest {
 
         verify(ownershipService).requireOwnedResume(91L, "attacker@example.com");
         verifyNoInteractions(resumeParserService);
+    }
+
+    @Test
+    @WithMockUser(username = "attacker@example.com")
+    void authenticatedUserCannotDeleteAnotherUsersResumeOverHttp() throws Exception {
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"))
+                .when(ownershipService)
+                .requireOwnedResume(91L, "attacker@example.com");
+
+        mockMvc.perform(delete("/api/resume/91"))
+                .andExpect(status().isNotFound());
+
+        verify(ownershipService).requireOwnedResume(91L, "attacker@example.com");
+        verify(resumeService, never()).deleteResume(91L);
+    }
+
+    @Test
+    @WithMockUser(username = "attacker@example.com")
+    void authenticatedUserCannotListAnotherUsersResumesOverHttp() throws Exception {
+        when(ownershipService.requireCurrentUserId("attacker@example.com")).thenReturn(7L);
+
+        mockMvc.perform(get("/api/resume/user/8"))
+                .andExpect(status().isNotFound());
+
+        verify(ownershipService).requireCurrentUserId("attacker@example.com");
+        verify(resumeService, never()).getUserResumes(anyLong());
     }
 }

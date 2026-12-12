@@ -105,10 +105,11 @@ class GeminiService:
                             contents=prompt,
                         )
                         return self._parse_response(response)
-                    except errors.APIError as retry_error:
+                    except (errors.APIError, TimeoutError, ConnectionError) as retry_error:
                         last_error = retry_error
                         logger.warning(
-                            "Gemini retry failed (status=%s)",
+                            "Gemini retry failed (error_type=%s, status=%s)",
+                            type(retry_error).__name__,
                             getattr(retry_error, "code", None),
                         )
 

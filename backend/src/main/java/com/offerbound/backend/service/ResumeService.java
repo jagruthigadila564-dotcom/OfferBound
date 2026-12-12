@@ -107,7 +107,8 @@ public class ResumeService {
         if (originalName == null || originalName.isBlank()) {
             return "resume.pdf";
         }
-        String basename = Paths.get(originalName.replace('\\', '/')).getFileName().toString();
+        String normalized = originalName.replace('\\', '/');
+        String basename = normalized.substring(normalized.lastIndexOf('/') + 1);
         String cleaned = basename.replaceAll("[\p{Cntrl}]", "").trim();
         if (cleaned.isBlank()) {
             return "resume.pdf";

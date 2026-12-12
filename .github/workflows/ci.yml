@@ -86,3 +86,19 @@ jobs:
       - name: Compile Python sources
         working-directory: ai-service
         run: python -m compileall -q .
+
+  container-images:
+    name: Validate production container images
+    runs-on: ubuntu-latest
+    env:
+      APP_DOMAIN: offerbound.example.com
+      DATABASE_PASSWORD: ci-database-password-not-for-production
+      MYSQL_ROOT_PASSWORD: ci-root-password-not-for-production
+      JWT_SECRET: ci-only-secret-that-is-long-enough-for-hs256-signing
+      GEMINI_API_KEY: ci-placeholder-not-used-during-build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build all production images
+        run: docker compose build

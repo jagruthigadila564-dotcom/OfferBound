@@ -1,36 +1,36 @@
 # Production readiness tracker
 
-This checklist is intentionally conservative. A successful frontend build alone does not make the application production-ready.
+This checklist is intentionally conservative. A successful build does not make the application production-ready. The application features are to remain unchanged: resume analysis, tailored resume export, and the live voice interview labelled **Personalized AI Mock Interview**.
 
 ## Implemented on this branch
 
-- [x] Added a single-host Docker Compose deployment scaffold: non-root backend and AI containers, production frontend image, private internal service network, persistent database/resume volumes, Caddy-managed HTTPS, and health checks. It still requires staging validation and does not replace the outstanding operational controls below.
+- [x] Environment-driven database/JWT/provider configuration; non-secret environment templates; local secrets excluded from Git.
+- [x] Safer JPA defaults, CORS allowlist, bounded multipart upload, safer JWT logging, and restricted Actuator health endpoints.
+- [x] Resume ownership enforcement for upload/list/read/extract/delete, analysis history, AI analysis, tailoring, and personalized live-interview endpoints. User identity is derived from the authenticated token.
+- [x] PDF upload validation: 5 MB cap, PDF signature and PDFBox parsing, encrypted/empty/oversized-document rejection, UUID storage names, private storage path, and cleanup on persistence failure.
+- [x] Per-user/per-IP rate limits for login, registration, uploads, and paid AI operations. These are bounded in-memory controls for a single backend instance.
+- [x] Flyway migration framework and initial schema migration; CI starts with a fresh MySQL database and Hibernate validates the schema.
+- [x] Gemini provider timeouts and transient-only retry; backend-to-AI HTTP timeouts; bounded AI request sizes and history; AI concurrency semaphore and health endpoint.
+- [x] Frontend typecheck/build, backend tests against ephemeral MySQL, AI-service tests, Python compilation, Docker Compose validation, and production container image builds in CI.
+- [x] CodeQL analysis workflow for Java, TypeScript, and Python. For this private repository, CodeQL SARIF is retained as a workflow artifact because GitHub code scanning upload is not enabled for this repository plan/configuration.
+- [x] Dependabot weekly dependency update configuration.
+- [x] Dockerfiles for frontend/backend/AI service, private Compose network and persistent volumes, Caddy HTTPS edge routing, health checks, and non-root application containers.
+- [x] The separate text-only interview page was removed; the live voice interview remains and is labelled **Personalized AI Mock Interview**.
 
-- [x] Removed hardcoded database password and JWT signing key from Spring configuration; deployment must provide environment variables.
-- [x] Added non-secret environment templates for frontend, backend, and AI service.
-- [x] Added repository ignore rules for local environment files, generated files, and user uploads.
-- [x] Removed committed personal resume PDFs from the current branch tree.
-- [x] Removed verbose JWT filter logging and stopped logging raw JWT parser exception messages.
-- [x] Centralized CORS configuration and removed controller-level wildcard CORS annotations.
-- [x] Set safer production defaults for Hibernate schema handling, SQL logging, multipart limits, and open-session-in-view.
-- [x] Removed the unused text-only interview page. The live voice interview remains the sole interview experience and is labelled **Personalized AI Mock Interview**.
-- [x] Added GitHub Actions checks for frontend typecheck/build, backend tests against ephemeral MySQL, and AI-service tests plus Python syntax compilation.
-- [x] Added Spring Boot Actuator health endpoints with only aggregate health exposed, no component details, and liveness/readiness probes; health GET requests are public for platform health checks.
+## Release blockers — require deployment-owner action or additional verification
 
-## Blocking work before launch
-
-- [ ] **Purge sensitive history.** The old resume PDFs and hardcoded credentials remain in earlier Git commits and may still be retrievable. Rotate database/JWT credentials immediately and rewrite Git history to remove personal files and secret values. Coordinate the history rewrite with collaborators.
-- [x] **Authorization / IDOR (initial backend guard).** Resume upload derives its owner from the authenticated JWT email (the submitted userId is ignored); resume listing rejects another user's ID; extract, delete, analysis history, AI analysis, tailoring, and all live-interview endpoints verify ownership through a database ownership query. Foreign/missing resume IDs return the same 404 response. Unit tests cover current-user resolution, owned access, foreign-user rejection, and null IDs. **Still required:** run integration tests proving user A cannot read, analyze, tailor, interview with, or delete user B's resume through the HTTP API.
-- [x] **Safe uploads (initial controls).** Enforce a 5 MB server-side cap, require PDF magic bytes and successful PDFBox parsing, reject encrypted/empty/over-100-page PDFs, ignore browser-supplied MIME types, generate UUID storage names, sanitize display filenames without using them in paths, and clean up stored files if database persistence fails. Tests cover spoofed MIME/non-PDF rejection, opaque names/path traversal, and cleanup after persistence failure. **Still required:** malware scanning and resource-exhaustion testing.
-- [x] **Private storage (local deployment).** Store uploads under configurable `UPLOAD_DIR` (default `./var/private-uploads`), outside the frontend/static tree; constrain deletion to that root. **Still required:** provision a private persistent volume or private object storage in deployment, verify filesystem permissions/backups, and implement retention/account deletion policies.
-- [x] **Initial database migration framework.** Added Flyway MySQL support and a V1 schema for fresh installs; CI now starts from an empty MySQL database, applies V1, and runs Hibernate with `ddl-auto=validate`. Existing non-empty databases are baselined at version 1 so V1 is not replayed over existing tables. **Still required before production:** take a backup, compare the live schema column-by-column with V1/entity mappings, verify Flyway baseline and validation against a copy of the real database, and create forward-only migrations for any differences. Do not point this branch at the live database until that rehearsal passes.
-- [x] **Initial rate limiting.** Added configurable per-user limits for AI analysis, interview generation/follow-up/feedback, and tailoring; per-socket-peer-IP limits for login and registration; and per-user resume-upload limits. All are in-memory per-instance controls with bounded key tracking. **Still required:** move counters to a shared store such as Redis for multi-instance deployments, configure trusted-proxy IP handling at the edge, and add broader abuse controls (account lockout/verification, concurrency and global cost budgets).
-- [ ] **AI service resilience.** Bounded provider request timeouts and transient-only retry/fallback handling are implemented. A minimal container health endpoint is available. Still required: concurrency limits, structured error responses, provider cost/usage budgets, and confirmation of model identifiers and provider quotas in the deployment account.
-- [ ] **Privacy review.** Confirm the browser speech-recognition provider's audio handling, explain it in the consent notice, and ensure no audio/video recording is persisted. Publish retention and account deletion policies.
-- [ ] **Operations.** Caddy is configured to obtain HTTPS certificates in the included single-host Compose deployment. Still required: managed secrets, encrypted off-host backups and restore drills, monitoring, error tracking, log redaction, alerting, resource limits, and a tested rollback plan.
-- [ ] **Dependency review.** Resolve and verify all npm, Maven, and Python dependency advisories; commit lockfiles and run audits in CI.
-- [ ] **End-to-end verification.** Test registration/login, upload, analysis, tailoring/export, live voice interview, typed fallback, follow-up questions, feedback, privacy controls, and cross-user authorization in a staging environment.
+- [ ] **Secrets and historical personal data:** The repository is now private, but previous commits may still contain credentials and personal resume PDFs. Rotate any real credentials that were ever committed. Remove personal data from Git history if required, after a verified backup and coordination. No history rewrite or force-push is performed without explicit approval. GitHub notes that rotation is the first step for exposed credentials and that history rewrites can affect clones, forks, pull requests, and commit IDs.
+- [ ] **Authorization integration coverage:** Current HTTP-level tests cover unauthenticated extraction, foreign-user extract/delete, and cross-user listing. Add full HTTP-level tests proving user A cannot read, analyze, tailor, or interview using user B's resume.
+- [ ] **Upload threat model:** Add malware scanning appropriate to the deployment, PDF parser/resource-exhaustion tests, and operational quotas. Current PDF validation is not malware scanning.
+- [ ] **Private durable storage:** Provision a private persistent volume or private object storage; verify least-privilege permissions, backup coverage, retention, and account-deletion behavior.
+- [ ] **Database migration rehearsal:** Back up the real database, compare its schema with V1 and entity mappings, rehearse Flyway baseline/validation on a restored staging copy, and create forward-only migrations for differences. Never point this branch at the live database before rehearsal.
+- [ ] **Rate limits at scale:** Move counters to Redis or another shared store before running multiple backend instances. Configure trusted-proxy IP handling and broader abuse controls, including account verification/lockout and global AI cost budgets.
+- [ ] **AI provider controls:** Confirm the Gemini model identifiers, quotas, billing limits, and account-level budget alerts. Add provider usage/cost accounting and verify fallback behavior under real provider failures.
+- [ ] **Privacy review:** Confirm browser speech-recognition provider audio handling, explain it in a consent notice, and verify that no audio/video recording is persisted. Publish retention and account-deletion policies.
+- [ ] **Operations:** Configure production secret management, HTTPS domain/DNS, encrypted off-host backups and restore drills, monitoring/error tracking, alerting, log redaction, container/host resource limits, and a tested rollback plan.
+- [ ] **Dependency security:** Run current npm, Maven, and Python vulnerability audits; resolve actionable advisories and make the audit checks part of CI. Dependabot update PRs alone do not prove dependencies are vulnerability-free.
+- [ ] **Staging end-to-end verification:** Test registration/login, PDF upload validation, resume analysis, tailored resume/export, live voice interview, typed fallback, follow-up questions, feedback, logout, persistence after restart, HTTPS, and cross-user authorization using production-like infrastructure.
 
 ## Release gate
 
-Do not deploy from this branch until every blocking item is checked, CI is green, the staging test suite passes, and the secret/history cleanup is verified.
+Do not deploy this branch as a production release until every blocker is closed or formally accepted, CI and CodeQL analysis complete successfully, the staging end-to-end suite passes, and credential rotation/history exposure decisions are documented. The current Compose setup is a single-host deployment scaffold, not a high-availability platform.

@@ -1,8 +1,11 @@
+import asyncio
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from typing import Optional
 
@@ -14,6 +17,34 @@ app = FastAPI(
 )
 
 gemini_service = GeminiService()
+ai_request_slots = asyncio.Semaphore(4)
+AI_ENDPOINTS = {
+    "/analyze",
+    "/tailor-resume",
+    "/interview/questions",
+    "/interview/follow-up",
+    "/interview/feedback",
+}
+
+
+@app.middleware("http")
+async def limit_ai_concurrency(request: Request, call_next):
+    if request.method != "POST" or request.url.path not in AI_ENDPOINTS:
+        return await call_next(request)
+
+    try:
+        await asyncio.wait_for(ai_request_slots.acquire(), timeout=1.0)
+    except TimeoutError:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "AI service is busy. Please retry shortly."},
+            headers={"Retry-After": "5"},
+        )
+
+    try:
+        return await call_next(request)
+    finally:
+        ai_request_slots.release()
 
 
 @app.get("/health")

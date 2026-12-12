@@ -41,12 +41,16 @@ class AnalysisRequest(BaseModel):
 
     resume_text: str = Field(
         ...,
-        alias="resumeText"
+        alias="resumeText",
+        min_length=1,
+        max_length=100000,
     )
 
     job_description: str = Field(
         ...,
-        alias="jobDescription"
+        alias="jobDescription",
+        min_length=1,
+        max_length=20000,
     )
 
     resume_id: Optional[int] = Field(
@@ -124,7 +128,9 @@ class InterviewQuestionsRequest(BaseModel):
 
     num_questions: int = Field(
         5,
-        alias="numQuestions"
+        alias="numQuestions",
+        ge=1,
+        le=10,
     )
 
     model_config = {
@@ -137,12 +143,6 @@ def generate_interview_questions(
     request: InterviewQuestionsRequest
 ):
 
-    if request.num_questions < 1:
-        request.num_questions = 5
-
-    if request.num_questions > 10:
-        request.num_questions = 10
-
     return gemini_service.generate_interview_questions(
         request.resume_text,
         request.job_description,
@@ -154,9 +154,9 @@ def generate_interview_questions(
 class InterviewFollowUpRequest(BaseModel):
     resume_text: str = Field(..., alias="resumeText")
     job_description: str = Field(..., alias="jobDescription")
-    question: str
-    answer: str
-    history: list = Field(default_factory=list)
+    question: str = Field(..., min_length=1, max_length=10000)
+    answer: str = Field(..., max_length=20000)
+    history: list = Field(default_factory=list, max_length=20)
 
     model_config = {"populate_by_name": True}
 
@@ -189,7 +189,8 @@ class InterviewFeedbackRequest(BaseModel):
     )
 
     transcript: list = Field(
-        ...
+        ...,
+        max_length=20,
     )
 
     model_config = {

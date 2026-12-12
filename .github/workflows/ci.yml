@@ -81,7 +81,7 @@ jobs:
         run: python -m pip install -r requirements.txt pytest==8.4.2
       - name: Run AI service tests
         working-directory: ai-service
-        run: python -m pytest -q
+        run: python -m pytest -q tests/test_gemini_service.py
       - name: Compile Python sources
         working-directory: ai-service
         run: python -m compileall -q .

@@ -11,7 +11,7 @@
 - Configure CORS with exact production frontend origins; do not use wildcard origins with credentials.
 - Use HTTPS for every public endpoint.
 - Apply database schema migrations and set Hibernate schema mode to `validate` in production.
-- AI analysis, interview generation/follow-up/feedback, and resume tailoring have a configurable per-user rate limit (`AI_REQUESTS_PER_MINUTE`, default 20). This in-memory limit is per backend instance; use a shared store such as Redis before running multiple instances. Authentication and upload endpoints still need separate limits.
+- AI analysis, interview generation/follow-up/feedback, and resume tailoring have a configurable per-user rate limit (`AI_REQUESTS_PER_MINUTE`, default 20). Login (`LOGIN_REQUESTS_PER_MINUTE`, default 10) and registration (`REGISTER_REQUESTS_PER_MINUTE`, default 5) are limited by socket peer IP; resume uploads (`RESUME_UPLOADS_PER_MINUTE`, default 10) are limited per authenticated user. These in-memory limits are per backend instance; use a shared store such as Redis before running multiple instances. Login/register limits deliberately ignore forwarded-IP headers; configure trusted-proxy handling at the edge if the application sits behind a reverse proxy, otherwise all clients may share the proxy peer address.
 - Configure request timeouts and bounded retries for AI-provider calls.
 - Configure backups, restore tests, monitoring, structured logs, and alerting. Never log passwords, JWTs, resume contents, or provider keys.
 - Publish a privacy notice and retention/deletion policy for resumes, transcripts, and AI-provider processing.

@@ -55,6 +55,20 @@ def test_timeout_retries_primary_once_then_returns_success(monkeypatch):
     assert all(call.kwargs["model"] == "primary-model" for call in generate.call_args_list)
 
 
+def test_httpx_timeout_is_retried(monkeypatch):
+    generate = Mock(
+        side_effect=[
+            gemini_service.httpx.ReadTimeout("provider timeout"),
+            FakeResponse('{"ok": true}'),
+        ]
+    )
+    monkeypatch.setattr(gemini_service.time, "sleep", lambda _: None)
+    service = make_service(generate)
+
+    assert service._generate("prompt") == {"ok": True}
+    assert generate.call_count == 2
+
+
 def test_transient_failures_use_fallback_with_three_call_cap(monkeypatch):
     generate = Mock(
         side_effect=[
@@ -109,3 +123,19 @@ def test_timeout_configuration_is_bounded(monkeypatch):
 
     assert captured["api_key"] == "test-key"
     assert captured["http_options"].timeout == 5000
+
+
+
+def test_timeout_configuration_has_a_30_second_upper_bound(monkeypatch):
+    captured = {}
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_TIMEOUT_MS", "999999")
+
+    def fake_client(**kwargs):
+        captured.update(kwargs)
+        return object()
+
+    monkeypatch.setattr(gemini_service.genai, "Client", fake_client)
+    gemini_service.GeminiService()
+
+    assert captured["http_options"].timeout == 30000

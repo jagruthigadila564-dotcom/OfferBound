@@ -1,8 +1,11 @@
+import asyncio
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from typing import Optional
 
@@ -14,6 +17,39 @@ app = FastAPI(
 )
 
 gemini_service = GeminiService()
+ai_request_slots = asyncio.Semaphore(4)
+AI_ENDPOINTS = {
+    "/analyze",
+    "/tailor-resume",
+    "/interview/questions",
+    "/interview/follow-up",
+    "/interview/feedback",
+}
+
+
+@app.middleware("http")
+async def limit_ai_concurrency(request: Request, call_next):
+    if request.method != "POST" or request.url.path not in AI_ENDPOINTS:
+        return await call_next(request)
+
+    try:
+        await asyncio.wait_for(ai_request_slots.acquire(), timeout=1.0)
+    except TimeoutError:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "AI service is busy. Please retry shortly."},
+            headers={"Retry-After": "5"},
+        )
+
+    try:
+        return await call_next(request)
+    finally:
+        ai_request_slots.release()
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 
 # =========================================================
@@ -36,12 +72,16 @@ class AnalysisRequest(BaseModel):
 
     resume_text: str = Field(
         ...,
-        alias="resumeText"
+        alias="resumeText",
+        min_length=1,
+        max_length=100000,
     )
 
     job_description: str = Field(
         ...,
-        alias="jobDescription"
+        alias="jobDescription",
+        min_length=1,
+        max_length=20000,
     )
 
     resume_id: Optional[int] = Field(
@@ -75,12 +115,16 @@ class TailorResumeRequest(BaseModel):
 
     resume_text: str = Field(
         ...,
-        alias="resumeText"
+        alias="resumeText",
+        min_length=1,
+        max_length=100000,
     )
 
     job_description: str = Field(
         ...,
-        alias="jobDescription"
+        alias="jobDescription",
+        min_length=1,
+        max_length=20000,
     )
 
     model_config = {
@@ -109,17 +153,23 @@ class InterviewQuestionsRequest(BaseModel):
 
     resume_text: str = Field(
         ...,
-        alias="resumeText"
+        alias="resumeText",
+        min_length=1,
+        max_length=100000,
     )
 
     job_description: str = Field(
         ...,
-        alias="jobDescription"
+        alias="jobDescription",
+        min_length=1,
+        max_length=20000,
     )
 
     num_questions: int = Field(
         5,
-        alias="numQuestions"
+        alias="numQuestions",
+        ge=1,
+        le=10,
     )
 
     model_config = {
@@ -132,12 +182,6 @@ def generate_interview_questions(
     request: InterviewQuestionsRequest
 ):
 
-    if request.num_questions < 1:
-        request.num_questions = 5
-
-    if request.num_questions > 10:
-        request.num_questions = 10
-
     return gemini_service.generate_interview_questions(
         request.resume_text,
         request.job_description,
@@ -149,9 +193,9 @@ def generate_interview_questions(
 class InterviewFollowUpRequest(BaseModel):
     resume_text: str = Field(..., alias="resumeText")
     job_description: str = Field(..., alias="jobDescription")
-    question: str
-    answer: str
-    history: list = Field(default_factory=list)
+    question: str = Field(..., min_length=1, max_length=10000)
+    answer: str = Field(..., max_length=20000)
+    history: list = Field(default_factory=list, max_length=20)
 
     model_config = {"populate_by_name": True}
 
@@ -175,16 +219,21 @@ class InterviewFeedbackRequest(BaseModel):
 
     resume_text: str = Field(
         ...,
-        alias="resumeText"
+        alias="resumeText",
+        min_length=1,
+        max_length=100000,
     )
 
     job_description: str = Field(
         ...,
-        alias="jobDescription"
+        alias="jobDescription",
+        min_length=1,
+        max_length=20000,
     )
 
     transcript: list = Field(
-        ...
+        ...,
+        max_length=20,
     )
 
     model_config = {

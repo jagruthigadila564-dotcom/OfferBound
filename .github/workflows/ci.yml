@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend typecheck and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: offerbound
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Make Maven wrapper executable
+        working-directory: backend
+        run: chmod +x ./mvnw
+      # The empty CI database must be created by Flyway; Hibernate only validates it.
+      - name: Run Maven tests
+        working-directory: backend
+        env:
+          JWT_SECRET: ci-only-secret-that-is-long-enough-for-hs256-signing
+          DATABASE_URL: jdbc:mysql://127.0.0.1:3306/offerbound
+          DATABASE_USERNAME: root
+          DATABASE_PASSWORD: root
+          JPA_DDL_AUTO: validate
+          AI_SERVICE_URL: http://127.0.0.1:8000
+        run: ./mvnw -B test
+
+  ai-service:
+    name: AI service tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install AI service dependencies
+        working-directory: ai-service
+        run: python -m pip install -r requirements.txt pytest==8.4.2
+      - name: Run AI service tests
+        working-directory: ai-service
+        run: python -m pytest -q tests
+      - name: Compile Python sources
+        working-directory: ai-service
+        run: python -m compileall -q .
+
+  container-images:
+    name: Validate production container images
+    runs-on: ubuntu-latest
+    env:
+      APP_DOMAIN: offerbound.example.com
+      DATABASE_PASSWORD: ci-database-password-not-for-production
+      MYSQL_ROOT_PASSWORD: ci-root-password-not-for-production
+      JWT_SECRET: ci-only-secret-that-is-long-enough-for-hs256-signing
+      GEMINI_API_KEY: ci-placeholder-not-used-during-build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build all production images
+        run: docker compose build

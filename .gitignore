@@ -1,0 +1,39 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!.env.production.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+*.pem
+*.key
+
+# User uploads and generated artifacts
+backend/uploads/
+uploads/
+*.pdf
+
+# Java / Maven
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+.pytest_cache/
+.coverage
+
+# Node
+**/node_modules/
+Frontend/dist/
+Frontend/dist-ssr/
+
+# Logs and local tooling
+*.log
+.DS_Store
+.idea/
+.vscode/

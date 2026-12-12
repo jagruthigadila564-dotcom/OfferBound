@@ -1,0 +1,110 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: offerbound
+      MYSQL_USER: offerbound_app
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in the deployment environment}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the deployment environment}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  ai-service:
+    build:
+      context: ./ai-service
+    restart: unless-stopped
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in the deployment environment}
+      GEMINI_TIMEOUT_MS: ${GEMINI_TIMEOUT_MS:-30000}
+    expose: ["8000"]
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8081"
+      DATABASE_URL: jdbc:mysql://db:3306/offerbound?useSSL=false&allowPublicKeyRetrieval=true
+      DATABASE_USERNAME: offerbound_app
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in the deployment environment}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the deployment environment}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-3600000}
+      JPA_DDL_AUTO: validate
+      JPA_SHOW_SQL: "false"
+      AI_SERVICE_URL: http://ai-service:8000
+      CORS_ALLOWED_ORIGINS: https://${APP_DOMAIN:?Set APP_DOMAIN in the deployment environment}
+      UPLOAD_DIR: /var/lib/offerbound/uploads
+      AI_REQUESTS_PER_MINUTE: ${AI_REQUESTS_PER_MINUTE:-20}
+      LOGIN_REQUESTS_PER_MINUTE: ${LOGIN_REQUESTS_PER_MINUTE:-10}
+      REGISTER_REQUESTS_PER_MINUTE: ${REGISTER_REQUESTS_PER_MINUTE:-5}
+      RESUME_UPLOADS_PER_MINUTE: ${RESUME_UPLOADS_PER_MINUTE:-10}
+    volumes:
+      - resume_uploads:/var/lib/offerbound/uploads
+    expose: ["8081"]
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health/readiness"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 60s
+
+  frontend:
+    build:
+      context: ./Frontend
+      args:
+        VITE_API_URL: https://${APP_DOMAIN:?Set APP_DOMAIN in the deployment environment}/api
+    restart: unless-stopped
+    expose: ["80"]
+    networks: [private]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in the deployment environment}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [private]
+    depends_on:
+      - frontend
+      - backend
+
+networks:
+  private:
+
+volumes:
+  mysql_data:
+  resume_uploads:
+  caddy_data:
+  caddy_config:

@@ -59,7 +59,7 @@ public class UserService {
                         )
                         .orElseThrow(
                                 () -> new RuntimeException(
-                                        "User not found"
+                                        "Invalid email or password"
                                 )
                         );
 
@@ -69,7 +69,7 @@ public class UserService {
         )) {
 
             throw new RuntimeException(
-                    "Invalid password"
+                    "Invalid email or password"
             );
         }
 

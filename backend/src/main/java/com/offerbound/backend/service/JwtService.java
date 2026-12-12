@@ -4,6 +4,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +18,7 @@ import java.util.function.Function;
 
 @Service
 public class JwtService {
+    private static final Logger log = LoggerFactory.getLogger(JwtService.class);
 
     @Value("${jwt.secret}")
     private String secretKey;
@@ -23,116 +26,47 @@ public class JwtService {
     @Value("${jwt.expiration}")
     private long jwtExpiration;
 
-    // Generate token
     public String generateToken(String email) {
-
-        return generateToken(
-                new HashMap<>(),
-                email
-        );
+        return generateToken(new HashMap<>(), email);
     }
 
-    // Generate token with extra claims
-    public String generateToken(
-            Map<String, Object> extraClaims,
-            String email
-    ) {
-
+    public String generateToken(Map<String, Object> extraClaims, String email) {
+        long now = System.currentTimeMillis();
         return Jwts.builder()
                 .setClaims(extraClaims)
                 .setSubject(email)
-                .setIssuedAt(
-                        new Date(
-                                System.currentTimeMillis()
-                        )
-                )
-                .setExpiration(
-                        new Date(
-                                System.currentTimeMillis()
-                                        + jwtExpiration
-                        )
-                )
-                .signWith(
-                        getSigningKey(),
-                        SignatureAlgorithm.HS256
-                )
+                .setIssuedAt(new Date(now))
+                .setExpiration(new Date(now + jwtExpiration))
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    // Extract email
-    public String extractUsername(
-            String token
-    ) {
-
-        return extractClaim(
-                token,
-                Claims::getSubject
-        );
+    public String extractUsername(String token) {
+        return extractClaim(token, Claims::getSubject);
     }
 
-    // Extract expiration
-    public Date extractExpiration(
-            String token
-    ) {
-
-        return extractClaim(
-                token,
-                Claims::getExpiration
-        );
+    public Date extractExpiration(String token) {
+        return extractClaim(token, Claims::getExpiration);
     }
 
-    // Extract claim
-    public <T> T extractClaim(
-            String token,
-            Function<Claims, T> resolver
-    ) {
-
-        Claims claims =
-                extractAllClaims(token);
-
-        return resolver.apply(claims);
+    public <T> T extractClaim(String token, Function<Claims, T> resolver) {
+        return resolver.apply(extractAllClaims(token));
     }
 
-    // Validate token
-    public boolean isTokenValid(
-            String token,
-            String email
-    ) {
-
+    public boolean isTokenValid(String token, String email) {
         try {
-
-            String username =
-                    extractUsername(token);
-
+            String username = extractUsername(token);
             return username != null
                     && username.equals(email)
-                    && !isTokenExpired(token);
-
-        } catch (Exception e) {
-
-            System.out.println(
-                    "JWT validation failed: "
-                            + e.getMessage()
-            );
-
+                    && !extractExpiration(token).before(new Date());
+        } catch (Exception exception) {
+            // Avoid logging token contents, claims, or raw parser exception messages.
+            log.debug("JWT validation rejected: {}", exception.getClass().getSimpleName());
             return false;
         }
     }
 
-    // Check expiration
-    private boolean isTokenExpired(
-            String token
-    ) {
-
-        return extractExpiration(token)
-                .before(new Date());
-    }
-
-    // Extract claims
-    private Claims extractAllClaims(
-            String token
-    ) {
-
+    private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
                 .build()
@@ -140,14 +74,8 @@ public class JwtService {
                 .getBody();
     }
 
-    // Generate signing key
     private Key getSigningKey() {
-
-        byte[] keyBytes =
-                secretKey.getBytes(
-                        StandardCharsets.UTF_8
-                );
-
+        byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

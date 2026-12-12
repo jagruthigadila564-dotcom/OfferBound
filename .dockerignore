@@ -1,0 +1,13 @@
+.git
+.github
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/target
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/var
+**/private-uploads
+*.log

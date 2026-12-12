@@ -10,6 +10,7 @@
 - Validate upload size, PDF signature/content, and generated storage names. Do not use the original filename as a filesystem path.
 - Configure CORS with exact production frontend origins; do not use wildcard origins with credentials.
 - Use HTTPS for every public endpoint.
+- Return the same generic authentication error for unknown accounts and incorrect passwords to reduce account enumeration.
 - Apply database schema migrations through Flyway and keep Hibernate schema mode at `validate` in production. Back up and rehearse the baseline against an existing database before connecting it; never assume the initial migration matches an undocumented live schema.
 - AI analysis, interview generation/follow-up/feedback, and resume tailoring have a configurable per-user rate limit (`AI_REQUESTS_PER_MINUTE`, default 20). Login (`LOGIN_REQUESTS_PER_MINUTE`, default 10) and registration (`REGISTER_REQUESTS_PER_MINUTE`, default 5) are limited by socket peer IP; resume uploads (`RESUME_UPLOADS_PER_MINUTE`, default 10) are limited per authenticated user. These in-memory limits are per backend instance; use a shared store such as Redis before running multiple instances. Login/register limits deliberately ignore forwarded-IP headers; configure trusted-proxy handling at the edge if the application sits behind a reverse proxy, otherwise all clients may share the proxy peer address.
 - Configure request timeouts and bounded retries for AI-provider calls.

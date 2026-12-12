@@ -4,6 +4,8 @@ This checklist is intentionally conservative. A successful frontend build alone 
 
 ## Implemented on this branch
 
+- [x] Added a single-host Docker Compose deployment scaffold: non-root backend and AI containers, production frontend image, private internal service network, persistent database/resume volumes, Caddy-managed HTTPS, and health checks. It still requires staging validation and does not replace the outstanding operational controls below.
+
 - [x] Removed hardcoded database password and JWT signing key from Spring configuration; deployment must provide environment variables.
 - [x] Added non-secret environment templates for frontend, backend, and AI service.
 - [x] Added repository ignore rules for local environment files, generated files, and user uploads.
@@ -23,9 +25,9 @@ This checklist is intentionally conservative. A successful frontend build alone 
 - [x] **Private storage (local deployment).** Store uploads under configurable `UPLOAD_DIR` (default `./var/private-uploads`), outside the frontend/static tree; constrain deletion to that root. **Still required:** provision a private persistent volume or private object storage in deployment, verify filesystem permissions/backups, and implement retention/account deletion policies.
 - [x] **Initial database migration framework.** Added Flyway MySQL support and a V1 schema for fresh installs; CI now starts from an empty MySQL database, applies V1, and runs Hibernate with `ddl-auto=validate`. Existing non-empty databases are baselined at version 1 so V1 is not replayed over existing tables. **Still required before production:** take a backup, compare the live schema column-by-column with V1/entity mappings, verify Flyway baseline and validation against a copy of the real database, and create forward-only migrations for any differences. Do not point this branch at the live database until that rehearsal passes.
 - [x] **Initial rate limiting.** Added configurable per-user limits for AI analysis, interview generation/follow-up/feedback, and tailoring; per-socket-peer-IP limits for login and registration; and per-user resume-upload limits. All are in-memory per-instance controls with bounded key tracking. **Still required:** move counters to a shared store such as Redis for multi-instance deployments, configure trusted-proxy IP handling at the edge, and add broader abuse controls (account lockout/verification, concurrency and global cost budgets).
-- [ ] **AI service resilience.** Bounded provider request timeouts and transient-only retry/fallback handling are implemented. Still required: concurrency limits, structured error responses, provider cost/usage budgets, and confirmation of model identifiers and provider quotas in the deployment account.
+- [ ] **AI service resilience.** Bounded provider request timeouts and transient-only retry/fallback handling are implemented. A minimal container health endpoint is available. Still required: concurrency limits, structured error responses, provider cost/usage budgets, and confirmation of model identifiers and provider quotas in the deployment account.
 - [ ] **Privacy review.** Confirm the browser speech-recognition provider's audio handling, explain it in the consent notice, and ensure no audio/video recording is persisted. Publish retention and account deletion policies.
-- [ ] **Operations.** Configure HTTPS, secrets management, backups and restore drills, monitoring, error tracking, log redaction, alerting, and a rollback plan.
+- [ ] **Operations.** Caddy is configured to obtain HTTPS certificates in the included single-host Compose deployment. Still required: managed secrets, encrypted off-host backups and restore drills, monitoring, error tracking, log redaction, alerting, resource limits, and a tested rollback plan.
 - [ ] **Dependency review.** Resolve and verify all npm, Maven, and Python dependency advisories; commit lockfiles and run audits in CI.
 - [ ] **End-to-end verification.** Test registration/login, upload, analysis, tailoring/export, live voice interview, typed fallback, follow-up questions, feedback, privacy controls, and cross-user authorization in a staging environment.
 

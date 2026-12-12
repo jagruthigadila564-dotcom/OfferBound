@@ -95,6 +95,10 @@ npm run dev
 
 Set `VITE_API_URL` to the Spring Boot API base URL.
 
+## Free showcase deployment
+
+For a step-by-step guide to deploying the full application on an Oracle Cloud Always Free ARM VM with Docker Compose and a free DuckDNS HTTPS hostname, see [the free showcase deployment guide](docs/deployment/oracle-cloud-free-tier.md). It includes account setup, networking, SSH, private-repository access, environment secrets, deployment, feature verification, and cost/safety checks. This is a showcase setup, not production approval.
+
 ## Single-host container deployment
 
 A Docker Compose deployment scaffold is included for a single Linux host:

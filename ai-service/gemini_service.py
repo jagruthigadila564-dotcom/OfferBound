@@ -4,6 +4,7 @@ import os
 import random
 import time
 
+import httpx
 from google import genai
 from google.genai import errors, types
 
@@ -33,7 +34,7 @@ class GeminiService:
             timeout_ms = 30000
 
         # Keep network waits bounded even if an environment value is misconfigured.
-        timeout_ms = min(max(timeout_ms, 5000), 120000)
+        timeout_ms = min(max(timeout_ms, 5000), 30000)
         self.client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(timeout=timeout_ms),
@@ -44,7 +45,7 @@ class GeminiService:
 
     @staticmethod
     def _is_transient_error(error: Exception) -> bool:
-        if isinstance(error, (TimeoutError, ConnectionError)):
+        if isinstance(error, (TimeoutError, ConnectionError, httpx.TimeoutException, httpx.NetworkError)):
             return True
 
         if isinstance(error, errors.APIError):
@@ -105,7 +106,7 @@ class GeminiService:
                             contents=prompt,
                         )
                         return self._parse_response(response)
-                    except (errors.APIError, TimeoutError, ConnectionError) as retry_error:
+                    except (errors.APIError, TimeoutError, ConnectionError, httpx.TimeoutException, httpx.NetworkError) as retry_error:
                         last_error = retry_error
                         logger.warning(
                             "Gemini retry failed (error_type=%s, status=%s)",
@@ -113,7 +114,7 @@ class GeminiService:
                             getattr(retry_error, "code", None),
                         )
 
-            except (TimeoutError, ConnectionError) as error:
+            except (TimeoutError, ConnectionError, httpx.TimeoutException, httpx.NetworkError) as error:
                 last_error = error
                 logger.warning(
                     "Gemini network request failed (model=%s, error_type=%s)",

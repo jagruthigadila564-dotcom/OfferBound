@@ -69,7 +69,7 @@ public class UserService {
         )) {
 
             throw new RuntimeException(
-                    "Invalid password"
+                    "Invalid email or password"
             );
         }
 

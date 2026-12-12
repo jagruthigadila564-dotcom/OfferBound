@@ -2,6 +2,7 @@ package com.offerbound.backend.config;
 
 import com.offerbound.backend.security.AiRequestRateLimitFilter;
 import com.offerbound.backend.security.JwtAuthenticationFilter;
+import com.offerbound.backend.security.SensitiveRequestRateLimitFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,6 +31,15 @@ public class SecurityConfig {
 
     @Value("${app.rate-limit.ai-requests-per-minute:20}")
     private int aiRequestsPerMinute;
+
+    @Value("${app.rate-limit.login-per-minute:10}")
+    private int loginPerMinute;
+
+    @Value("${app.rate-limit.register-per-minute:5}")
+    private int registerPerMinute;
+
+    @Value("${app.rate-limit.resume-uploads-per-minute:10}")
+    private int resumeUploadsPerMinute;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
@@ -90,6 +100,10 @@ public class SecurityConfig {
                 .addFilterAfter(
                         new AiRequestRateLimitFilter(aiRequestsPerMinute),
                         JwtAuthenticationFilter.class
+                )
+                .addFilterAfter(
+                        new SensitiveRequestRateLimitFilter(loginPerMinute, registerPerMinute, resumeUploadsPerMinute),
+                        AiRequestRateLimitFilter.class
                 );
 
         return http.build();

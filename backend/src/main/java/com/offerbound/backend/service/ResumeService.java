@@ -108,7 +108,7 @@ public class ResumeService {
             return "resume.pdf";
         }
         String basename = Paths.get(originalName.replace('\\', '/')).getFileName().toString();
-        String cleaned = basename.replaceAll("[\\\\p{Cntrl}]", "").trim();
+        String cleaned = basename.replaceAll("[\p{Cntrl}]", "").trim();
         if (cleaned.isBlank()) {
             return "resume.pdf";
         }

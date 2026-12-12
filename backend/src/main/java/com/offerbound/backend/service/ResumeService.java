@@ -109,7 +109,14 @@ public class ResumeService {
         }
         String normalized = originalName.replace('\\', '/');
         String basename = normalized.substring(normalized.lastIndexOf('/') + 1);
-        String cleaned = basename.replaceAll("[\p{Cntrl}]", "").trim();
+        StringBuilder safeName = new StringBuilder();
+        for (int i = 0; i < basename.length(); i++) {
+            char ch = basename.charAt(i);
+            if (!Character.isISOControl(ch)) {
+                safeName.append(ch);
+            }
+        }
+        String cleaned = safeName.toString().trim();
         if (cleaned.isBlank()) {
             return "resume.pdf";
         }

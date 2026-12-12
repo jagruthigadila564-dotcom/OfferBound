@@ -98,6 +98,12 @@ export default function LiveInterview() {
     }
   }
 
+  useEffect(() => {
+    if (cameraOn && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [cameraOn]);
+
   function disableCamera() {
     streamRef.current?.getTracks().forEach(track => track.stop());
     streamRef.current = null;

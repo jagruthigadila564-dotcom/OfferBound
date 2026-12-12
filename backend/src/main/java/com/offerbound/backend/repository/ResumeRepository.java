@@ -13,4 +13,6 @@ public interface ResumeRepository extends JpaRepository<Resume, Long> {
     // Get all resumes uploaded by a specific user
     List<Resume> findByUser(User user);
 
+    boolean existsByIdAndUser_Email(Long id, String email);
+
 }

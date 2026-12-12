@@ -12,7 +12,7 @@ This checklist is intentionally conservative. A successful frontend build alone 
 - [x] Centralized CORS configuration and removed controller-level wildcard CORS annotations.
 - [x] Set safer production defaults for Hibernate schema handling, SQL logging, multipart limits, and open-session-in-view.
 - [x] Removed the unused text-only interview page. The live voice interview remains the sole interview experience and is labelled **Personalized AI Mock Interview**.
-- [x] Added GitHub Actions checks for frontend typecheck/build, backend tests against ephemeral MySQL, and Python syntax compilation.
+- [x] Added GitHub Actions checks for frontend typecheck/build, backend tests against ephemeral MySQL, and AI-service tests plus Python syntax compilation.
 
 ## Blocking work before launch
 
@@ -21,7 +21,7 @@ This checklist is intentionally conservative. A successful frontend build alone 
 - [x] **Safe uploads (initial controls).** Enforce a 5 MB server-side cap, require PDF magic bytes and successful PDFBox parsing, reject encrypted/empty/over-100-page PDFs, ignore browser-supplied MIME types, generate UUID storage names, sanitize display filenames without using them in paths, and clean up stored files if database persistence fails. Tests cover spoofed MIME/non-PDF rejection, opaque names/path traversal, and cleanup after persistence failure. **Still required:** malware scanning and resource-exhaustion testing.
 - [x] **Private storage (local deployment).** Store uploads under configurable `UPLOAD_DIR` (default `./var/private-uploads`), outside the frontend/static tree; constrain deletion to that root. **Still required:** provision a private persistent volume or private object storage in deployment, verify filesystem permissions/backups, and implement retention/account deletion policies.
 - [ ] **Database migrations.** Add reviewed Flyway/Liquibase migrations and test upgrades from a clean database and the current schema before using `ddl-auto=validate` in production.
-- [ ] **Rate limiting and abuse protection.** Add per-account/IP limits for login, registration, upload, resume analysis, interview generation, and AI follow-up endpoints.
+- [x] **Initial rate limiting.** Added configurable per-user limits for AI analysis, interview generation/follow-up/feedback, and tailoring; per-socket-peer-IP limits for login and registration; and per-user resume-upload limits. All are in-memory per-instance controls with bounded key tracking. **Still required:** move counters to a shared store such as Redis for multi-instance deployments, configure trusted-proxy IP handling at the edge, and add broader abuse controls (account lockout/verification, concurrency and global cost budgets).
 - [ ] **AI service resilience.** Add bounded request timeouts, retry only transient failures, concurrency limits, structured error responses, and provider cost/usage controls. Confirm model identifiers and provider quotas in the deployment account.
 - [ ] **Privacy review.** Confirm the browser speech-recognition provider's audio handling, explain it in the consent notice, and ensure no audio/video recording is persisted. Publish retention and account deletion policies.
 - [ ] **Operations.** Configure HTTPS, secrets management, backups and restore drills, monitoring, error tracking, log redaction, alerting, and a rollback plan.

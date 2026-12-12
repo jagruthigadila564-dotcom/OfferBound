@@ -671,6 +671,12 @@ export default function Results() {
           </Button>
 
 
+          {/* LIVE VOICE INTERVIEW */}
+          <Button size="lg" variant="outline" onClick={() => setLocation('/live-interview')} className="h-14 px-8 text-lg">
+            <Mic className="mr-2 h-5 w-5" />
+            Start Live Voice Interview
+          </Button>
+
           {/* MOCK INTERVIEW */}
 
           <Button

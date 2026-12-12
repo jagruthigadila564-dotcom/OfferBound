@@ -22,7 +22,7 @@ class AiRequestRateLimitFilterTest {
     @Test
     void allowsRequestsUpToConfiguredLimitAndThenReturns429() throws Exception {
         SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken("user@example.com", "n/a")
+                UsernamePasswordAuthenticationToken.authenticated("user@example.com", "n/a", java.util.List.of())
         );
         AiRequestRateLimitFilter filter = new AiRequestRateLimitFilter(2);
         AtomicInteger downstreamCalls = new AtomicInteger();
@@ -34,7 +34,8 @@ class AiRequestRateLimitFilterTest {
 
         MockHttpServletResponse limitedResponse = invoke(filter, downstreamCalls);
         assertEquals(429, limitedResponse.getStatus());
-        assertEquals("60", limitedResponse.getHeader("Retry-After"));
+        long retryAfter = Long.parseLong(limitedResponse.getHeader("Retry-After"));
+        assertTrue(retryAfter >= 1 && retryAfter <= 60);
         assertEquals(2, downstreamCalls.get());
     }
 

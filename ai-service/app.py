@@ -16,6 +16,11 @@ app = FastAPI(
 gemini_service = GeminiService()
 
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 # =========================================================
 # HOME
 # =========================================================

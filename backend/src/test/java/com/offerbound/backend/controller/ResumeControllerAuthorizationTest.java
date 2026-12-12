@@ -32,8 +32,8 @@ class ResumeControllerAuthorizationTest {
 
     @Test
     void foreignResumeCannotBeExtracted() throws Exception {
-        when(ownershipService.requireOwnedResume(91L, "attacker@example.com"))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"));
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"))
+                .when(ownershipService).requireOwnedResume(91L, "attacker@example.com");
 
         assertThrows(ResponseStatusException.class,
                 () -> controller.extractResumeText(91L, authentication));
@@ -43,8 +43,8 @@ class ResumeControllerAuthorizationTest {
 
     @Test
     void foreignResumeCannotBeDeleted() throws Exception {
-        when(ownershipService.requireOwnedResume(91L, "attacker@example.com"))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"));
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Resume not found"))
+                .when(ownershipService).requireOwnedResume(91L, "attacker@example.com");
 
         assertThrows(ResponseStatusException.class,
                 () -> controller.deleteResume(91L, authentication));

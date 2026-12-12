@@ -13,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/resume")
-@CrossOrigin("*")
 public class ResumeController {
 
     private final ResumeService resumeService;

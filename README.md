@@ -1,131 +1,124 @@
 # OfferBound
 
-## AI-Powered Resume Analyzer & Personalized Mock Interview Platform
+**AI-powered resume analysis and personalized live mock interviews**
 
-OfferBound is an AI-powered career preparation platform designed to help job seekers improve their resumes and prepare for interviews.
+OfferBound helps students and job seekers prepare for opportunities by comparing a resume with a target job description, identifying skill gaps, generating a tailored resume, and conducting a live AI mock interview.
 
-Users can upload their resume and provide a job description. OfferBound analyzes the resume using AI techniques and provides:
+## Current capabilities
 
-- Resume-job description matching
-- ATS compatibility score
-- Matched skills
-- Missing skills
-- Resume improvement suggestions
-- Tailored resume PDF export
-- Personalized mock interview questions
+- Resume upload and PDF text extraction
+- Resume-to-job-description analysis
+- ATS compatibility score, matched skills, and missing skills
+- AI-generated resume strengths, weaknesses, and improvement suggestions
+- Tailored resume content and PDF export
+- **Personalized AI Mock Interview** — live voice-based questions based on the uploaded resume and job description, follow-up questions, typed-answer fallback, and interview feedback
+- Optional in-browser camera preview; webcam video is not recorded or uploaded by OfferBound
 
-The goal of OfferBound is to help students and job seekers understand their strengths, identify skill gaps, and prepare effectively for real-world job opportunities.
-
----
-
-# Problem Statement
-
-Many students struggle with:
-
-- Creating ATS-friendly resumes
-- Understanding why their resume gets rejected
-- Identifying missing skills for a role
-- Preparing for interviews based on job requirements
-
-OfferBound solves this by providing personalized resume analysis and interview preparation.
-
-## System Architecture
+## Architecture
 
 ```text
-                    User
-                     │
-                     ▼
-              React Frontend
-                     │
-                     ▼
-             Spring Boot Backend
-                │          │
-                │          ▼
-                │        MySQL
-                │
-                ▼
-           FastAPI AI Service
-                     │
-                     ▼
-                Gemini AI
+React + TypeScript (Vite)
+        |
+        v
+Spring Boot API ---- MySQL
+        |
+        v
+FastAPI AI service ---- Gemini API
 ```
 
-### Technology Stack
+## Technology
 
-* **Frontend:** React.js, TypeScript, Vite, Tailwind CSS
-* **Backend:** Java, Spring Boot, Spring Security, JWT
-* **Database:** MySQL
-* **AI Service:** Python, FastAPI, Gemini
-* **Resume Processing:** Apache PDFBox
+- Frontend: React, TypeScript, Vite, Tailwind CSS
+- Backend: Java 17, Spring Boot, Spring Security, JWT, Spring Data JPA
+- Database: MySQL
+- AI service: Python, FastAPI, Google Gemini
+- PDF processing: Apache PDFBox
 
----
+## Local development
 
-## Features
+### Prerequisites
 
-* 📄 Resume upload and parsing
-* 🎯 Resume–Job Description matching
-* 📊 ATS compatibility score
-* ✅ Matched skills identification
-* ❌ Missing skills identification
-* 💡 AI-powered resume improvement suggestions
-* 📝 Tailored resume generation
-* 📥 Tailored resume PDF export
-* 🎤 Personalized mock interview questions
-* 🔐 JWT-based authentication
+- Node.js 22+
+- Java 17+
+- Python 3.12+
+- MySQL 8+
 
----
-
-## Setup
-
-### 1. Clone Repository
+### 1. Clone
 
 ```bash
 git clone https://github.com/jagruthigadila564-dotcom/OfferBound.git
 cd OfferBound
 ```
 
-### 2. Backend
+### 2. Configure environment
+
+Copy the example environment files and supply local values through your shell or a local, untracked environment manager:
+
+- `Frontend/.env.example` → `Frontend/.env`
+- `backend/.env.example` → your backend environment
+- `ai-service/.env.example` → `ai-service/.env`
+
+Never commit populated `.env` files. Use unique secrets in every deployed environment.
+
+### 3. Start MySQL
+
+Create a database named `offerbound` and configure `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`.
+
+### 4. Start the backend
 
 ```bash
 cd backend
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
-Configure MySQL and required environment variables.
+On Windows, use `mvnw.cmd spring-boot:run`.
 
-### 3. AI Service
+### 5. Start the AI service
 
 ```bash
 cd ai-service
-python -m venv venv
-venv\Scripts\activate
+python -m venv .venv
+# Activate .venv, then:
 pip install -r requirements.txt
-uvicorn app:app --reload
+uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Configure the Gemini API key as an environment variable.
+Set `GEMINI_API_KEY` before starting the service.
 
-### 4. Frontend
+### 6. Start the frontend
 
 ```bash
-cd frontend
-npm install
+cd Frontend
+npm ci
 npm run dev
 ```
 
----
+Set `VITE_API_URL` to the Spring Boot API base URL.
 
-## Future Enhancements
+## Validation
 
-* 🎤 Voice-based AI mock interviews
-* 📈 Interview performance analysis
-* 🎓 Personalized skill-learning roadmaps
-* 💼 Job recommendation system
-* 🔗 LinkedIn profile analysis
-* 📋 Job application tracking
-* 📄 Multiple professional resume templates
+```bash
+# Frontend
+cd Frontend
+npm ci
+npm run typecheck
+npm run build
 
----
+# Backend
+cd ../backend
+./mvnw test
 
-## Project Status
-Currently under active development.....
+# AI service syntax
+cd ../ai-service
+python -m compileall -q .
+```
+
+GitHub Actions runs these checks on pushes to feature branches and on pull requests to `main`.
+
+## Security and deployment
+
+Read [SECURITY.md](SECURITY.md) and [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) before deploying. Production deployment is not approved until the remaining authorization, upload-storage, migration, rate-limit, and secret-history items are completed and verified.
+
+## Project status
+
+Active development. The `feature/production-readiness` branch contains initial hardening work; it is not yet a production release.

@@ -145,6 +145,28 @@ def generate_interview_questions(
     )
 
 
+
+class InterviewFollowUpRequest(BaseModel):
+    resume_text: str = Field(..., alias="resumeText")
+    job_description: str = Field(..., alias="jobDescription")
+    question: str
+    answer: str
+    history: list = Field(default_factory=list)
+
+    model_config = {"populate_by_name": True}
+
+
+@app.post("/interview/follow-up")
+def interview_follow_up(request: InterviewFollowUpRequest):
+    return gemini_service.generate_interview_follow_up(
+        request.resume_text,
+        request.job_description,
+        request.question,
+        request.answer,
+        request.history
+    )
+
+
 # =========================================================
 # MOCK INTERVIEW - FEEDBACK
 # =========================================================

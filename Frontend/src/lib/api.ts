@@ -358,6 +358,12 @@ export const api = {
     ),
 
 
+  getInterviewFollowUp: (resumeId: number, jobDescription: string, question: string, answer: string, history: InterviewQA[]) =>
+    request<{ question: string; done: boolean }>('/interview/follow-up', {
+      method: 'POST',
+      body: JSON.stringify({ resumeId, jobDescription, question, answer, history }),
+    }),
+
   getInterviewFeedback: (
     resumeId: number,
     jobDescription: string,

@@ -96,6 +96,23 @@ public class InterviewService {
         }
     }
 
+    public String generateFollowUp(Long resumeId, String jobDescription, String question, String answer, List<InterviewQA> history) {
+        String resumeText = getResumeText(resumeId);
+        if (jobDescription == null || jobDescription.isBlank() || question == null || question.isBlank() || answer == null || answer.isBlank()) {
+            throw new RuntimeException("Question, answer and job description are required");
+        }
+        var request = new FollowUpRequest(resumeText, jobDescription, question, answer, history == null ? List.of() : history);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<FollowUpRequest> entity = new HttpEntity<>(request, headers);
+        try {
+            var response = restTemplate.postForObject(aiServiceUrl + "/interview/follow-up", entity, FollowUpResponse.class);
+            return response == null ? null : response.question();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to generate interview follow-up: " + e.getMessage(), e);
+        }
+    }
+
     public InterviewFeedbackResponse generateFeedback(
             Long resumeId,
             String jobDescription,
@@ -237,6 +254,16 @@ public class InterviewService {
             @JsonProperty("numQuestions")
             int numQuestions
     ) {}
+
+    public record FollowUpRequest(
+            @JsonProperty("resumeText") String resumeText,
+            @JsonProperty("jobDescription") String jobDescription,
+            String question,
+            String answer,
+            List<InterviewQA> history
+    ) {}
+
+    public record FollowUpResponse(String question, boolean done) {}
 
     public record InterviewFeedbackRequest(
             @JsonProperty("resumeText")

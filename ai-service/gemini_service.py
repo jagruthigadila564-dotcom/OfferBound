@@ -8,7 +8,8 @@ from prompt import (
     create_resume_analysis_prompt,
     create_tailored_resume_prompt,
     create_interview_questions_prompt,
-    create_interview_feedback_prompt
+    create_interview_feedback_prompt,
+    create_interview_follow_up_prompt
 )
 
 
@@ -155,3 +156,8 @@ class GeminiService:
         )
 
         return self._generate(prompt)
+
+    def generate_interview_follow_up(self, resume_text: str, job_description: str, question: str, answer: str, history: list):
+        prompt = create_interview_follow_up_prompt(resume_text, job_description, question, answer, history)
+        result = self._generate(prompt)
+        return {"question": str(result.get("question", "")).strip()}

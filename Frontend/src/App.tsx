@@ -7,7 +7,7 @@ import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import Dashboard from '@/pages/Dashboard';
 import Results from '@/pages/Results';
-import Interview from '@/pages/Interview';
+import LiveInterview from '@/pages/LiveInterview';
 import TailoredResume from '@/pages/TailoredResume';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
 
@@ -22,7 +22,7 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/results" component={Results} />
       <Route path="/tailored-resume" component={TailoredResume} />
-      <Route path="/interview" component={Interview} />
+      <Route path="/live-interview" component={LiveInterview} />
       <Route component={NotFound} />
     </Switch>
   );

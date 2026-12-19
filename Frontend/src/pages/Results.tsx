@@ -166,56 +166,6 @@ export default function Results() {
   };
 
 
-  // =========================================================
-  // MOCK INTERVIEW
-  // =========================================================
-
-  const handleMockInterview = () => {
-
-    const token =
-      localStorage.getItem('token');
-
-    const resumeId =
-      sessionStorage.getItem('lastResumeId');
-
-    const jobDescription =
-      sessionStorage.getItem(
-        'lastJobDescription'
-      );
-
-    if (!token) {
-
-      alert(
-        'Your login session has expired. Please login again.'
-      );
-
-      setLocation('/login');
-      return;
-    }
-
-    if (!resumeId) {
-
-      alert(
-        'Resume ID is missing. Please analyze your resume again.'
-      );
-
-      setLocation('/dashboard');
-      return;
-    }
-
-    if (!jobDescription) {
-
-      alert(
-        'Job description is missing. Please analyze your resume again.'
-      );
-
-      setLocation('/dashboard');
-      return;
-    }
-
-    setLocation('/interview');
-  };
-
 
   // =========================================================
   // LOADING
@@ -671,27 +621,17 @@ export default function Results() {
           </Button>
 
 
-          {/* MOCK INTERVIEW */}
-
-          <Button
-            size="lg"
-            onClick={handleMockInterview}
-            className="h-14 px-8 text-lg glow-accent"
-          >
-
-            <Mic
-              className="mr-2 h-5 w-5"
-            />
-
-            Personalized Mock Interview
-
+          {/* LIVE VOICE INTERVIEW */}
+          <Button size="lg" variant="outline" onClick={() => setLocation('/live-interview')} className="h-14 px-8 text-lg">
+            <Mic className="mr-2 h-5 w-5" />
+            Personalized AI Mock Interview
           </Button>
 
         </motion.div>
 
 
         <p className="text-sm text-muted-foreground mt-4 text-center">
-          Tailor your resume or practice a personalized interview based on your uploaded resume and this job description.
+          Tailor your resume or start a personalized AI mock interview based on your uploaded resume and this job description.
         </p>
 
       </div>

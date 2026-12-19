@@ -255,3 +255,22 @@ Rules:
 - Do not return Markdown.
 - Do not return explanations outside the JSON.
 """
+def create_interview_follow_up_prompt(resume_text: str, job_description: str, question: str, answer: str, history: list):
+    history_text = "\\n".join(
+        f"Q: {item.get('question', '')}\\nA: {item.get('answer', '')}"
+        for item in history[-8:]
+    )
+    return f"""
+You are a professional interviewer. Ask at most ONE concise follow-up question that probes the candidate's answer, requests a concrete example, clarifies an unclear claim, or tests a relevant technical detail.
+Use only facts and technologies actually present in the resume or job description. Do not invent experience. If the answer is already sufficiently clear, or a follow-up would be repetitive, return an empty question.
+RESUME:
+{resume_text}
+JOB DESCRIPTION:
+{job_description}
+RECENT INTERVIEW:
+{history_text}
+LATEST QUESTION: {question}
+LATEST ANSWER: {answer}
+Return only JSON: {{"question": ""}}
+"""
+
